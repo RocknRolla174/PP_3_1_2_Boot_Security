@@ -12,13 +12,25 @@ import java.util.Set;
 
 @Component
 public class SuccessUserHandler implements AuthenticationSuccessHandler {
-    // Spring Security использует объект Authentication, пользователя авторизованной сессии.
     @Override
-    public void onAuthenticationSuccess(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, Authentication authentication) throws IOException {
+    public void onAuthenticationSuccess(HttpServletRequest httpServletRequest,
+                                        HttpServletResponse httpServletResponse,
+                                        Authentication authentication) throws IOException {
+
         Set<String> roles = AuthorityUtils.authorityListToSet(authentication.getAuthorities());
-        if (roles.contains("ROLE_USER")) {
+
+        System.out.println("=== AUTHENTICATION SUCCESS ===");
+        System.out.println("=== USER: " + authentication.getName() + " ===");
+        System.out.println("=== ROLES: " + roles + " ===");
+
+        if (roles.contains("ROLE_ADMIN")) {
+            System.out.println("=== REDIRECTING TO /admin ===");
+            httpServletResponse.sendRedirect("/admin");
+        } else if (roles.contains("ROLE_USER")) {
+            System.out.println("=== REDIRECTING TO /user ===");
             httpServletResponse.sendRedirect("/user");
         } else {
+            System.out.println("=== REDIRECTING TO / ===");
             httpServletResponse.sendRedirect("/");
         }
     }
